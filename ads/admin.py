@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Ad, Keyword, TelegramUser
+from .models import Ad, Keyword, TelegramUser, SentAd
 
 admin.site.site_header = "مدیریت ربات"
 admin.site.site_title = "ربات پونیشا اسکرپر"
@@ -34,3 +34,8 @@ class TelegramUserAdmin(admin.ModelAdmin):
     search_fields = ["chat_id", "is_active"]
     list_per_page = 20
     date_hierarchy = "created_at"
+
+@admin.register(SentAd)
+class SentAdAdmin(admin.ModelAdmin):
+    list_display = ["user", "ad", "sent_at"]
+    list_select_related = ["user", "ad"]

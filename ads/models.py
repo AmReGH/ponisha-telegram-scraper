@@ -45,6 +45,23 @@ class Ad(models.Model):
         return self.title
 
 
+class SentAd(models.Model):
+    user = models.ForeignKey(TelegramUser, on_delete=models.CASCADE, related_name="sent_ads", verbose_name="کاربر")
+    ad = models.ForeignKey(Ad, on_delete=models.CASCADE, related_name="sent_to", verbose_name="آگهی")
+    sent_at = models.DateTimeField("زمان ارسال", auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["user", "ad"], name="unique_ad_per_user"),
+        ]
+        verbose_name = "آگهی ارسال‌شده"
+        verbose_name_plural = "آگهی‌های ارسال‌شده"
+        ordering = ["-sent_at"]
+
+    def __str__(self):
+        return f"{self.user} - {self.ad}"
+
+
 class Keyword(models.Model):
     user = models.ForeignKey(TelegramUser, on_delete=models.CASCADE, related_name="keywords", verbose_name="کاربر")
     word = models.CharField("کلمه", max_length=100)

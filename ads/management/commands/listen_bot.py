@@ -19,7 +19,10 @@ ASK_EXCLUDED_TEXT = (
     "حالا کلمه‌هایی رو بنویس که نمی‌خوای آگهی‌هاشون رو ببینی.\n"
     "مثلاً: وردپرس, wordpress"
 )
-
+EMPTY_WORDS_TEXT = (
+    "کلمه‌ای پیدا نکردم. کلمه‌ها رو بنویس و با ویرگول جدا کن.\n"
+    "ایموجی قابل قبول نیست."
+)
 
 
 def get_updates(offset):
@@ -64,8 +67,12 @@ class Command(BaseCommand):
                         chat_id = message["chat"]["id"]
                         user = TelegramUser.objects.filter(chat_id=chat_id).first()
                         if user and user.state == TelegramUser.State.WANTED:
-                            for word in parse_words(message.get("text", "")):
-                                Keyword.objects.get_or_create(user=user, word=word)
-                            user.state = TelegramUser.State.EXCLUDED
-                            user.save()
-                            send_text(chat_id, ASK_EXCLUDED_TEXT)
+                            words = parse_words(message.get("text", ""))
+                            if words:
+                                for word in words:
+                                    Keyword.objects.get_or_create(user=user, word=word)
+                                user.state = TelegramUser.State.EXCLUDED
+                                user.save()
+                                send_text(chat_id, ASK_EXCLUDED_TEXT)
+                            else:
+                                send_text(chat_id, EMPTY_WORDS_TEXT)

@@ -1,6 +1,27 @@
 from django.db import models
 from django.contrib import admin
 
+
+
+class TelegramUser(models.Model):
+    class State(models.TextChoices):
+        WANTED = "wanted", "مورد نظر"
+        EXCLUDED = "excluded", "ممنوع"
+        IDLE = "idle", "بیکار"
+
+    chat_id = models.BigIntegerField("شناسه گفتگو", unique=True)
+    state = models.CharField("وضعیت", max_length=10, choices=State.choices, default=State.IDLE)
+    is_active = models.BooleanField("فعال", default=True)
+    created_at = models.DateTimeField("زمان پیوستن", auto_now_add=True)
+
+    class Meta:
+        verbose_name = "کاربر"
+        verbose_name_plural = "کاربران"
+        ordering = ["-is_active"]
+
+    def __str__(self):
+        return str(self.chat_id)
+
 class Ad(models.Model):
     title = models.CharField("عنوان", max_length=300)
     ad_id = models.IntegerField("شناسه آگهی", unique=True)
@@ -24,10 +45,14 @@ class Ad(models.Model):
 
 
 class Keyword(models.Model):
-    word = models.CharField("کلمه", unique=True, max_length=100)
+    user = models.ForeignKey(TelegramUser, on_delete=models.CASCADE, related_name="keywords", verbose_name="کاربر")
+    word = models.CharField("کلمه", max_length=100)
     is_excluded = models.BooleanField("ممنوع؟", default=False)
 
     class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["word", "user"], name="unique_word_per_user"),
+        ]
         verbose_name = "کلمه"
         verbose_name_plural = "کلمات"
         ordering = ["-is_excluded"]
@@ -36,21 +61,4 @@ class Keyword(models.Model):
         return self.word
 
 
-class TelegramUser(models.Model):
-    class State(models.TextChoices):
-        WANTED = "wanted", "مورد نظر"
-        EXCLUDED = "excluded", "ممنوع"
-        IDLE = "idle", "بیکار"
 
-    chat_id = models.BigIntegerField("شناسه گفتگو", unique=True)
-    state = models.CharField("وضعیت", max_length=10, choices=State.choices, default=State.IDLE)
-    is_active = models.BooleanField("فعال", default=True)
-    created_at = models.DateTimeField("زمان پیوستن", auto_now_add=True)
-
-    class Meta:
-        verbose_name = "کاربر"
-        verbose_name_plural = "کاربران"
-        ordering = ["-is_active"]
-
-    def __str__(self):
-        return str(self.chat_id)

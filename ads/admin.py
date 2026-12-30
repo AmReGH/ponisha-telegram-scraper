@@ -18,10 +18,11 @@ class AdAdmin(admin.ModelAdmin):
 
 @admin.register(Keyword)
 class KeywordAdmin(admin.ModelAdmin):
-    list_display = ["word", "is_excluded"]
+    list_display = ["word", "user", "is_excluded"]
     list_editable = ["is_excluded"]
     list_filter = ["is_excluded"]
     search_fields = ["word"]
+    list_select_related = ["user"]
     list_per_page = 20
 
 

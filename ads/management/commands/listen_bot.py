@@ -19,6 +19,10 @@ ASK_EXCLUDED_TEXT = (
     "حالا کلمه‌هایی رو بنویس که نمی‌خوای آگهی‌هاشون رو ببینی.\n"
     "مثلاً: وردپرس, wordpress"
 )
+DONE_TEXT =(
+    "کلمات فیلتر ذخیره شدند.\n"
+    "برای تعییرات کلات از /start استفاده کنید."
+)
 EMPTY_WORDS_TEXT = (
     "کلمه‌ای پیدا نکردم. کلمه‌ها رو بنویس و با ویرگول جدا کن.\n"
     "ایموجی قابل قبول نیست."
@@ -42,7 +46,8 @@ def parse_words(text):
     text = text.replace("،", ",")
     for part in text.split(","):
         word = part.strip().lower()
-        if not word == "":
+        # فقط کلمه‌ای قبوله که حداقل یه حرف یا عدد داشته باشه
+        if any(ch.isalnum() for ch in word):
             words.append(word)
     return words
 
@@ -74,5 +79,15 @@ class Command(BaseCommand):
                                 user.state = TelegramUser.State.EXCLUDED
                                 user.save()
                                 send_text(chat_id, ASK_EXCLUDED_TEXT)
+                            else:
+                                send_text(chat_id, EMPTY_WORDS_TEXT)
+                        elif user and user.state == TelegramUser.State.EXCLUDED:
+                            words = parse_words(message.get("text", ""))
+                            if words:
+                                for word in words:
+                                    Keyword.objects.update_or_create(user=user, word=word, defaults={"is_excluded":True})
+                                user.state = TelegramUser.State.IDLE
+                                user.save()
+                                send_text(chat_id, DONE_TEXT)
                             else:
                                 send_text(chat_id, EMPTY_WORDS_TEXT)

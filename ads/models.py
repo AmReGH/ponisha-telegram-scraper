@@ -34,3 +34,23 @@ class Keyword(models.Model):
 
     def __str__(self):
         return self.word
+
+
+class TelegramUser(models.Model):
+    class State(models.TextChoices):
+        WANTED = "wanted", "مورد نظر"
+        EXCLUDED = "excluded", "ممنوع"
+        IDLE = "idle", "بیکار"
+
+    chat_id = models.BigIntegerField("شناسه گفتگو", unique=True)
+    state = models.CharField("وضعیت", max_length=10, choices=State.choices, default=State.IDLE)
+    is_active = models.BooleanField("فعال", default=True)
+    created_at = models.DateTimeField("زمان پیوستن", auto_now_add=True)
+
+    class Meta:
+        verbose_name = "کاربر"
+        verbose_name_plural = "کاربران"
+        ordering = ["-is_active"]
+
+    def __str__(self):
+        return str(self.chat_id)

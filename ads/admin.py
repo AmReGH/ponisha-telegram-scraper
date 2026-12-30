@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Ad, Keyword
+from .models import Ad, Keyword, TelegramUser
 
 admin.site.site_header = "مدیریت ربات"
 admin.site.site_title = "ربات پونیشا اسکرپر"
@@ -23,3 +23,13 @@ class KeywordAdmin(admin.ModelAdmin):
     list_filter = ["is_excluded"]
     search_fields = ["word"]
     list_per_page = 20
+
+
+@admin.register(TelegramUser)
+class TelegramUserAdmin(admin.ModelAdmin):
+    list_display = ["chat_id", "is_active", "created_at"]
+    list_editable = ["is_active"]
+    list_filter = ["is_active"]
+    search_fields = ["chat_id", "is_active"]
+    list_per_page = 20
+    date_hierarchy = "created_at"

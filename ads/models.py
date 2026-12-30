@@ -1,0 +1,36 @@
+from django.db import models
+from django.contrib import admin
+
+class Ad(models.Model):
+    title = models.CharField("عنوان", max_length=300)
+    ad_id = models.IntegerField("شناسه آگهی", unique=True)
+    amount_min = models.BigIntegerField("حداقل بودجه", )
+    amount_max = models.BigIntegerField("حداکثر بودجه", )
+    skills = models.TextField("مهارت ها", blank=True, null=True)
+    is_sent = models.BooleanField("ارسال شده", default=False)
+    created_at = models.DateTimeField("زمان ثبت", auto_now_add=True)
+
+    @admin.display(description="بودجه")
+    def bodjeh(self):
+        return f'{self.amount_min:,} - {self.amount_max:,}'
+
+    class Meta:
+        verbose_name = "آگهی"
+        verbose_name_plural = "آگهی ها"
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return self.title
+
+
+class Keyword(models.Model):
+    word = models.CharField("کلمه", unique=True, max_length=100)
+    is_excluded = models.BooleanField("ممنوع؟", default=False)
+
+    class Meta:
+        verbose_name = "کلمه"
+        verbose_name_plural = "کلمات"
+        ordering = ["-is_excluded"]
+
+    def __str__(self):
+        return self.word

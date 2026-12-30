@@ -19,6 +19,7 @@ class TelegramUser(models.Model):
         verbose_name_plural = "کاربران"
         ordering = ["-is_active"]
 
+
     def __str__(self):
         return str(self.chat_id)
 

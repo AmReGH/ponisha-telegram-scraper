@@ -21,7 +21,7 @@ ASK_EXCLUDED_TEXT = (
 )
 DONE_TEXT =(
     "کلمات فیلتر ذخیره شدند.\n"
-    "برای تعییرات کلات از /start استفاده کنید."
+    "برای تغییر کلمه‌ها دوباره /start رو بزن."
 )
 EMPTY_WORDS_TEXT = (
     "کلمه‌ای پیدا نکردم. کلمه‌ها رو بنویس و با ویرگول جدا کن.\n"
@@ -64,6 +64,7 @@ class Command(BaseCommand):
                     if message.get("text") == "/start":
                         chat_id = message["chat"]["id"]
                         user, created = TelegramUser.objects.get_or_create(chat_id=chat_id)
+                        user.keywords.all().delete()
                         user.state = TelegramUser.State.WANTED
                         user.save()
                         send_text(chat_id, WELCOME_TEXT)

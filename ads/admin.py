@@ -20,8 +20,8 @@ class AdAdmin(admin.ModelAdmin):
 class KeywordAdmin(admin.ModelAdmin):
     list_display = ["word", "user", "is_excluded"]
     list_editable = ["is_excluded"]
-    list_filter = ["is_excluded"]
-    search_fields = ["word"]
+    list_filter = ["is_excluded", "user"]
+    search_fields = ["word", "user__chat_id"]
     list_select_related = ["user"]
     list_per_page = 20
 

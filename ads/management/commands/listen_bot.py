@@ -1,5 +1,5 @@
 from django.core.management.base import BaseCommand
-from ads.models import TelegramUser
+from ads.models import TelegramUser, Keyword
 import os
 
 import requests
@@ -13,6 +13,11 @@ WELCOME_TEXT = (
     "اینجا آگهی‌های جدید پونیشا که به کارت می‌خورن برات فرستاده می‌شن.\n\n"
     "برای شروع، کلمه‌هایی که دنبالشون هستی رو بنویس و با ویرگول جدا کن.\n"
     "مثلاً: django, python, api"
+)
+ASK_EXCLUDED_TEXT = (
+    "ذخیره شد ✅\n\n"
+    "حالا کلمه‌هایی رو بنویس که نمی‌خوای آگهی‌هاشون رو ببینی.\n"
+    "مثلاً: وردپرس, wordpress"
 )
 
 
@@ -28,6 +33,15 @@ def send_text(chat_id, text):
     url = f"https://api.telegram.org/bot{TOKEN}/sendMessage"
     response = requests.post(url, data={"chat_id": chat_id, "text": text}, timeout=15)
     response.raise_for_status()
+
+def parse_words(text):
+    words = []
+    text = text.replace("،", ",")
+    for part in text.split(","):
+        word = part.strip().lower()
+        if not word == "":
+            words.append(word)
+    return words
 
 
 
@@ -45,3 +59,13 @@ class Command(BaseCommand):
                         user.state = TelegramUser.State.WANTED
                         user.save()
                         send_text(chat_id, WELCOME_TEXT)
+
+                    else:
+                        chat_id = message["chat"]["id"]
+                        user = TelegramUser.objects.filter(chat_id=chat_id).first()
+                        if user and user.state == TelegramUser.State.WANTED:
+                            for word in parse_words(message.get("text", "")):
+                                Keyword.objects.get_or_create(user=user, word=word)
+                            user.state = TelegramUser.State.EXCLUDED
+                            user.save()
+                            send_text(chat_id, ASK_EXCLUDED_TEXT)
